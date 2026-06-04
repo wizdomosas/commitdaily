@@ -7,7 +7,6 @@ import { toast } from "sonner";
 type Search = { next?: string };
 
 export const Route = createFileRoute("/auth")({
-  ssr: false,
   validateSearch: (s: Record<string, unknown>): Search => ({
     next: typeof s.next === "string" ? s.next : undefined,
   }),

@@ -8,5 +8,9 @@ export const Route = createFileRoute("/")({
     if (data.session) throw redirect({ to: "/home" });
     throw redirect({ to: "/auth" });
   },
-  component: () => null,
+  component: () => (
+    <div className="min-h-dvh bg-background flex items-center justify-center">
+      <div className="text-sm text-muted-foreground">Loading…</div>
+    </div>
+  ),
 });
