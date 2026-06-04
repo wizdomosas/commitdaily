@@ -14,13 +14,248 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      activity_feed: {
+        Row: {
+          commitment_id: string
+          created_at: string
+          event_type: string
+          id: string
+          message: string
+          user_id: string | null
+        }
+        Insert: {
+          commitment_id: string
+          created_at?: string
+          event_type: string
+          id?: string
+          message: string
+          user_id?: string | null
+        }
+        Update: {
+          commitment_id?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          message?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_feed_commitment_id_fkey"
+            columns: ["commitment_id"]
+            isOneToOne: false
+            referencedRelation: "commitments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_feed_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checkins: {
+        Row: {
+          checked_in_at: string
+          commitment_id: string
+          date: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          checked_in_at?: string
+          commitment_id: string
+          date?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          checked_in_at?: string
+          commitment_id?: string
+          date?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkins_commitment_id_fkey"
+            columns: ["commitment_id"]
+            isOneToOne: false
+            referencedRelation: "commitments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      commitments: {
+        Row: {
+          category: string
+          commitment_type: string
+          created_at: string
+          created_by: string
+          id: string
+          invite_token: string
+          partner_id: string | null
+          started_at: string | null
+          status: string
+          target_label: string
+        }
+        Insert: {
+          category: string
+          commitment_type: string
+          created_at?: string
+          created_by: string
+          id?: string
+          invite_token?: string
+          partner_id?: string | null
+          started_at?: string | null
+          status?: string
+          target_label: string
+        }
+        Update: {
+          category?: string
+          commitment_type?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          invite_token?: string
+          partner_id?: string | null
+          started_at?: string | null
+          status?: string
+          target_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commitments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commitments_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          id: string
+          name: string
+          phone: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          id: string
+          name?: string
+          phone?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          phone?: string | null
+        }
+        Relationships: []
+      }
+      reactions: {
+        Row: {
+          checkin_id: string
+          created_at: string
+          from_user_id: string
+          id: string
+          reaction_type: string
+        }
+        Insert: {
+          checkin_id: string
+          created_at?: string
+          from_user_id: string
+          id?: string
+          reaction_type: string
+        }
+        Update: {
+          checkin_id?: string
+          created_at?: string
+          from_user_id?: string
+          id?: string
+          reaction_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reactions_checkin_id_fkey"
+            columns: ["checkin_id"]
+            isOneToOne: false
+            referencedRelation: "checkins"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_from_user_id_fkey"
+            columns: ["from_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      streaks: {
+        Row: {
+          commitment_id: string
+          current_streak: number
+          grace_days_used_this_month: number
+          id: string
+          last_updated: string | null
+          longest_streak: number
+        }
+        Insert: {
+          commitment_id: string
+          current_streak?: number
+          grace_days_used_this_month?: number
+          id?: string
+          last_updated?: string | null
+          longest_streak?: number
+        }
+        Update: {
+          commitment_id?: string
+          current_streak?: number
+          grace_days_used_this_month?: number
+          id?: string
+          last_updated?: string | null
+          longest_streak?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "streaks_commitment_id_fkey"
+            columns: ["commitment_id"]
+            isOneToOne: true
+            referencedRelation: "commitments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_commitment_participant: {
+        Args: { _commitment_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
