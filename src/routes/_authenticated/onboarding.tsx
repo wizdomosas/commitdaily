@@ -84,24 +84,25 @@ function Onboarding() {
       if (!u.user) throw new Error("Not signed in");
       if (!category || !selectedCommitment || !target) throw new Error("Missing selections");
 
-      const payload =
-        mode === "ai"
-          ? {
-              category,
-              commitment_type: selectedCommitment.id,
-              target_label: commitmentLabel,
-              created_by: u.user.id,
-              partner_id: AI_PARTNER_ID,
-              status: "active",
-              started_at: new Date().toISOString(),
-            }
-          : {
-              category,
-              commitment_type: selectedCommitment.id,
-              target_label: commitmentLabel,
-              created_by: u.user.id,
-              status: "pending_partner",
-            };
+      const payload: {
+        category: string;
+        commitment_type: string;
+        target_label: string;
+        created_by: string;
+        status: string;
+        partner_id?: string;
+        started_at?: string;
+      } = {
+        category,
+        commitment_type: selectedCommitment.id,
+        target_label: commitmentLabel,
+        created_by: u.user.id,
+        status: mode === "ai" ? "active" : "pending_partner",
+      };
+      if (mode === "ai") {
+        payload.partner_id = AI_PARTNER_ID;
+        payload.started_at = new Date().toISOString();
+      }
 
       const { data, error } = await supabase
         .from("commitments")
