@@ -43,9 +43,12 @@ function HomePage() {
     setCommitment(c);
 
     const partnerId = c.created_by === u.user.id ? c.partner_id : c.created_by;
-    if (partnerId) {
+    const isAi = partnerId === AI_PARTNER_ID;
+    if (partnerId && !isAi) {
       const { data: p } = await supabase.from("profiles").select("*").eq("id", partnerId).maybeSingle();
       setPartner(p);
+    } else if (isAi) {
+      setPartner({ id: AI_PARTNER_ID, name: "AI Partner", is_ai: true });
     } else setPartner(null);
 
     const { data: s } = await supabase.from("streaks").select("*").eq("commitment_id", c.id).maybeSingle();
