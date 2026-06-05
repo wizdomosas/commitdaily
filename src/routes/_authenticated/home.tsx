@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-r
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
-import { categoryLabel, todayISO } from "@/lib/commit-helpers";
+import { categoryLabel, todayISO, AI_PARTNER_ID } from "@/lib/commit-helpers";
 import { toast } from "sonner";
 import { Copy, CheckCircle2 } from "lucide-react";
 
