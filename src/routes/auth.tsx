@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -12,114 +12,54 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Screen = "welcome" | "email" | "otp" | "name";
+type Screen = "welcome" | "auth" | "name";
+type Mode = "signup" | "signin";
 
 function AuthPage() {
   const navigate = useNavigate();
   const { next } = useSearch({ from: "/auth" });
   const [screen, setScreen] = useState<Screen>("welcome");
+  const [mode, setMode] = useState<Mode>("signup");
   const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [resendIn, setResendIn] = useState(0);
-  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const target = (next as "/home") ?? "/home";
 
-  // If already signed in, skip the flow.
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: target, replace: true });
     });
   }, [navigate, target]);
 
-  // Resend countdown
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
-    return () => clearTimeout(t);
-  }, [resendIn]);
-
-  async function sendCode() {
-    if (!email) return;
+  async function submitAuth() {
+    if (!email || !password) return;
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: true, emailRedirectTo: window.location.origin },
-      });
-      if (error) throw error;
-      toast.success("Code sent. Check your inbox.");
-      setOtp(["", "", "", "", "", ""]);
-      setResendIn(60);
-      setScreen("otp");
-      setTimeout(() => otpRefs.current[0]?.focus(), 50);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't send code");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function verifyCode(code: string) {
-    setLoading(true);
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        email, token: code, type: "email",
-      });
-      if (error) throw error;
-      const userId = data.user?.id;
-      if (!userId) throw new Error("No user returned");
-
-      // Decide: name step or straight to home
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("name")
-        .eq("id", userId)
-        .maybeSingle();
-
-      const defaultName = email.split("@")[0];
-      const needsName = !profile?.name || profile.name === defaultName;
-      if (needsName) {
-        setName("");
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          // If email confirmation is on, sign them in immediately
+          const { error: e2 } = await supabase.auth.signInWithPassword({ email, password });
+          if (e2) throw e2;
+        }
         setScreen("name");
       } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
         navigate({ to: target, replace: true });
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Invalid code");
-      setOtp(["", "", "", "", "", ""]);
-      otpRefs.current[0]?.focus();
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
-  }
-
-  function handleOtpChange(i: number, value: string) {
-    const v = value.replace(/\D/g, "").slice(-1);
-    const nextOtp = [...otp];
-    nextOtp[i] = v;
-    setOtp(nextOtp);
-    if (v && i < 5) otpRefs.current[i + 1]?.focus();
-    if (nextOtp.every((c) => c) && nextOtp.join("").length === 6) {
-      verifyCode(nextOtp.join(""));
-    }
-  }
-
-  function handleOtpKey(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !otp[i] && i > 0) otpRefs.current[i - 1]?.focus();
-  }
-
-  function handleOtpPaste(e: React.ClipboardEvent<HTMLInputElement>) {
-    const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!text) return;
-    e.preventDefault();
-    const next = text.split("").concat(Array(6).fill("")).slice(0, 6);
-    setOtp(next);
-    const last = Math.min(text.length, 6) - 1;
-    otpRefs.current[last]?.focus();
-    if (text.length === 6) verifyCode(text);
   }
 
   async function saveName() {
@@ -145,7 +85,6 @@ function AuthPage() {
 
   return (
     <main className="min-h-dvh bg-background relative overflow-hidden">
-      {/* Faint geometric backdrop on welcome */}
       {screen === "welcome" && <WelcomePattern />}
 
       <div className="relative min-h-dvh flex flex-col px-6 py-10 max-w-md w-full mx-auto">
@@ -153,20 +92,20 @@ function AuthPage() {
           <section className="flex-1 flex flex-col justify-between animate-in fade-in duration-500">
             <div />
             <div className="text-center">
-              <h1 className="text-6xl font-extrabold tracking-tight text-primary" style={{ fontWeight: 800 }}>
+              <h1 className="text-6xl tracking-tight text-primary" style={{ fontWeight: 800 }}>
                 Commit
               </h1>
               <p className="mt-4 text-base text-muted-foreground">Follow through. Together.</p>
             </div>
             <div>
               <button
-                onClick={() => setScreen("email")}
+                onClick={() => { setMode("signup"); setScreen("auth"); }}
                 className="w-full rounded-full bg-accent px-6 py-4 text-base font-semibold text-accent-foreground hover:opacity-95 active:scale-[0.99] transition"
               >
                 Get Started
               </button>
               <button
-                onClick={() => setScreen("email")}
+                onClick={() => { setMode("signin"); setScreen("auth"); }}
                 className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-foreground transition"
               >
                 Already have an account? <span className="underline underline-offset-4">Sign in</span>
@@ -175,16 +114,20 @@ function AuthPage() {
           </section>
         )}
 
-        {screen === "email" && (
+        {screen === "auth" && (
           <section className="flex-1 flex flex-col animate-in slide-in-from-right-4 fade-in duration-300">
             <BackButton onClick={() => setScreen("welcome")} />
             <div className="mt-10">
-              <h2 className="text-3xl font-bold tracking-tight text-foreground">What's your email?</h2>
-              <p className="mt-2 text-sm text-muted-foreground">We'll send you a one-time code.</p>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground">
+                {mode === "signup" ? "Create your account" : "Welcome back"}
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {mode === "signup" ? "Email and a password. That's it." : "Sign in to continue."}
+              </p>
             </div>
             <form
-              onSubmit={(e) => { e.preventDefault(); sendCode(); }}
-              className="mt-8 space-y-4"
+              onSubmit={(e) => { e.preventDefault(); submitAuth(); }}
+              className="mt-8 space-y-3"
             >
               <input
                 type="email" required autoFocus inputMode="email" autoComplete="email"
@@ -193,53 +136,31 @@ function AuthPage() {
                 onChange={(e) => setEmail(e.target.value.trim())}
                 className="w-full rounded-[12px] border border-input bg-card px-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-ring"
               />
+              <input
+                type="password" required minLength={8}
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                placeholder={mode === "signup" ? "Create a password (8+ chars)" : "Password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-[12px] border border-input bg-card px-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-ring"
+              />
               <button
                 type="submit"
-                disabled={loading || !email}
+                disabled={loading || !email || !password}
                 className="w-full rounded-[12px] bg-primary px-6 py-4 text-base font-semibold text-primary-foreground hover:opacity-95 transition disabled:opacity-50"
               >
-                {loading ? "Sending…" : "Send Code"}
+                {loading ? "…" : mode === "signup" ? "Create account" : "Sign in"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
+                className="w-full text-center text-sm text-muted-foreground hover:text-foreground transition pt-2"
+              >
+                {mode === "signup"
+                  ? "Already have an account? Sign in"
+                  : "New here? Create an account"}
               </button>
             </form>
-          </section>
-        )}
-
-        {screen === "otp" && (
-          <section className="flex-1 flex flex-col animate-in slide-in-from-right-4 fade-in duration-300">
-            <BackButton onClick={() => setScreen("email")} />
-            <div className="mt-10">
-              <h2 className="text-3xl font-bold tracking-tight text-foreground">Enter your code</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Sent to {email}</p>
-            </div>
-
-            <div className="mt-8 flex gap-2 justify-between" onPaste={handleOtpPaste}>
-              {otp.map((digit, i) => (
-                <input
-                  key={i}
-                  ref={(el) => { otpRefs.current[i] = el; }}
-                  type="text" inputMode="numeric" maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleOtpChange(i, e.target.value)}
-                  onKeyDown={(e) => handleOtpKey(i, e)}
-                  disabled={loading}
-                  className="w-12 h-14 text-center text-xl font-semibold rounded-[12px] border border-input bg-card focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
-                />
-              ))}
-            </div>
-
-            <div className="mt-6 text-center">
-              {resendIn > 0 ? (
-                <p className="text-sm text-muted-foreground">Resend code in {resendIn}s</p>
-              ) : (
-                <button
-                  onClick={sendCode}
-                  disabled={loading}
-                  className="text-sm font-medium text-accent hover:opacity-80 transition"
-                >
-                  Resend code
-                </button>
-              )}
-            </div>
           </section>
         )}
 
@@ -291,13 +212,8 @@ function BackButton({ onClick }: { onClick: () => void }) {
 }
 
 function WelcomePattern() {
-  // Faint geometric lines at 3% opacity
   return (
-    <svg
-      aria-hidden
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      style={{ opacity: 0.03 }}
-    >
+    <svg aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" style={{ opacity: 0.03 }}>
       <defs>
         <pattern id="commit-grid" width="48" height="48" patternUnits="userSpaceOnUse">
           <path d="M48 0H0V48" fill="none" stroke="#1A1A2E" strokeWidth="1" />
