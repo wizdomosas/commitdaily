@@ -7,6 +7,23 @@ import { Heart, Sparkles, User as UserIcon } from "lucide-react";
 
 export const Route = createFileRoute("/invite/$token")({
   ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Join this commitment — Commit" },
+      {
+        name: "description",
+        content:
+          "You've been invited to a daily commitment on Commit. Accept to start a shared streak with your partner.",
+      },
+      { property: "og:title", content: "Join this commitment — Commit" },
+      {
+        property: "og:description",
+        content:
+          "Someone wants to commit with you. Accept the invite and start a shared daily streak.",
+      },
+      { name: "robots", content: "noindex,follow" },
+    ],
+  }),
   component: InvitePage,
 });
 
