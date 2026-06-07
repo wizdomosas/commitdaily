@@ -1,0 +1,14 @@
+# Commit
+
+> A shared accountability PWA. Two people commit to a daily habit together and keep one shared streak alive — both check in, the streak grows; one misses, it breaks.
+
+Commit pairs you with one accountability partner around a single daily habit — walking, prayer, reading, exercise, journaling. The product is intentionally narrow: one habit, one partner, one streak.
+
+## Pages
+
+- [Home](/): Landing — what Commit is and how to start.
+- [Sign in](/auth): Create an account or sign in to start a commitment.
+
+## Optional
+
+- [Manifest](/manifest.webmanifest): PWA install manifest.

@@ -9,6 +9,23 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     next: typeof s.next === "string" ? s.next : undefined,
   }),
+  head: () => ({
+    meta: [
+      { title: "Sign in — Commit" },
+      {
+        name: "description",
+        content:
+          "Sign in or create your Commit account to start a daily habit with one accountability partner.",
+      },
+      { property: "og:title", content: "Sign in — Commit" },
+      {
+        property: "og:description",
+        content: "Start a daily habit with one accountability partner.",
+      },
+      { property: "og:url", content: "https://commitdaily.lovable.app/auth" },
+    ],
+    links: [{ rel: "canonical", href: "https://commitdaily.lovable.app/auth" }],
+  }),
   component: AuthPage,
 });
 
@@ -94,6 +111,7 @@ function AuthPage() {
             <div className="text-center">
               <h1 className="text-6xl tracking-tight text-primary" style={{ fontWeight: 800 }}>
                 Commit
+                <span className="sr-only"> — shared accountability for daily habits</span>
               </h1>
               <p className="mt-4 text-base text-muted-foreground">Follow through. Together.</p>
             </div>
@@ -129,14 +147,18 @@ function AuthPage() {
               onSubmit={(e) => { e.preventDefault(); submitAuth(); }}
               className="mt-8 space-y-3"
             >
+              <label htmlFor="auth-email" className="sr-only">Email address</label>
               <input
+                id="auth-email"
                 type="email" required autoFocus inputMode="email" autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value.trim())}
                 className="w-full rounded-[12px] border border-input bg-card px-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-ring"
               />
+              <label htmlFor="auth-password" className="sr-only">Password</label>
               <input
+                id="auth-password"
                 type="password" required minLength={8}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 placeholder={mode === "signup" ? "Create a password (8+ chars)" : "Password"}
@@ -174,7 +196,9 @@ function AuthPage() {
               onSubmit={(e) => { e.preventDefault(); saveName(); }}
               className="mt-8 space-y-4"
             >
+              <label htmlFor="auth-name" className="sr-only">First name</label>
               <input
+                id="auth-name"
                 type="text" required autoFocus
                 placeholder="First name"
                 value={name}
@@ -202,7 +226,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
     <button
       onClick={onClick}
       className="w-10 h-10 -ml-2 flex items-center justify-center rounded-full text-foreground hover:bg-secondary transition"
-      aria-label="Back"
+      aria-label="Go back"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M15 18l-6-6 6-6" />
