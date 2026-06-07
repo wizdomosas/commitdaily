@@ -196,7 +196,9 @@ function AuthPage() {
               onSubmit={(e) => { e.preventDefault(); saveName(); }}
               className="mt-8 space-y-4"
             >
+              <label htmlFor="auth-name" className="sr-only">First name</label>
               <input
+                id="auth-name"
                 type="text" required autoFocus
                 placeholder="First name"
                 value={name}
