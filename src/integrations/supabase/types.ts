@@ -252,6 +252,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_invite: { Args: { _token: string }; Returns: string }
+      get_commitment_by_invite_token: {
+        Args: { _token: string }
+        Returns: {
+          category: string
+          commitment_type: string
+          created_at: string
+          created_by: string
+          id: string
+          partner_id: string
+          started_at: string
+          status: string
+          target_label: string
+        }[]
+      }
+      get_public_profile: {
+        Args: { _user_id: string }
+        Returns: {
+          avatar_url: string
+          id: string
+          name: string
+        }[]
+      }
       is_commitment_participant: {
         Args: { _commitment_id: string; _user_id: string }
         Returns: boolean
