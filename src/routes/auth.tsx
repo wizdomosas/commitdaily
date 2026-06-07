@@ -147,14 +147,18 @@ function AuthPage() {
               onSubmit={(e) => { e.preventDefault(); submitAuth(); }}
               className="mt-8 space-y-3"
             >
+              <label htmlFor="auth-email" className="sr-only">Email address</label>
               <input
+                id="auth-email"
                 type="email" required autoFocus inputMode="email" autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value.trim())}
                 className="w-full rounded-[12px] border border-input bg-card px-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-ring"
               />
+              <label htmlFor="auth-password" className="sr-only">Password</label>
               <input
+                id="auth-password"
                 type="password" required minLength={8}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 placeholder={mode === "signup" ? "Create a password (8+ chars)" : "Password"}
