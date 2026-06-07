@@ -45,8 +45,8 @@ function HomePage() {
     const partnerId = c.created_by === u.user.id ? c.partner_id : c.created_by;
     const isAi = partnerId === AI_PARTNER_ID;
     if (partnerId && !isAi) {
-      const { data: p } = await supabase.from("profiles").select("*").eq("id", partnerId).maybeSingle();
-      setPartner(p);
+      const { data: pRows } = await supabase.rpc("get_public_profile", { _user_id: partnerId });
+      setPartner(Array.isArray(pRows) ? pRows[0] : pRows);
     } else if (isAi) {
       setPartner({ id: AI_PARTNER_ID, name: "AI Partner", is_ai: true });
     } else setPartner(null);
