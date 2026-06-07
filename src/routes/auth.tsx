@@ -111,6 +111,7 @@ function AuthPage() {
             <div className="text-center">
               <h1 className="text-6xl tracking-tight text-primary" style={{ fontWeight: 800 }}>
                 Commit
+                <span className="sr-only"> — shared accountability for daily habits</span>
               </h1>
               <p className="mt-4 text-base text-muted-foreground">Follow through. Together.</p>
             </div>
