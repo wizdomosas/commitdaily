@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /home
+Disallow: /checkin
+Disallow: /feed
+Disallow: /profile
+Disallow: /onboarding
+Disallow: /invite/
+
+Sitemap: https://commitdaily.lovable.app/sitemap.xml
