@@ -226,7 +226,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
     <button
       onClick={onClick}
       className="w-10 h-10 -ml-2 flex items-center justify-center rounded-full text-foreground hover:bg-secondary transition"
-      aria-label="Back"
+      aria-label="Go back"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M15 18l-6-6 6-6" />
