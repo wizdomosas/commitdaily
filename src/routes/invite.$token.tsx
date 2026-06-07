@@ -45,49 +45,32 @@ function InvitePage() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       setUser(u.user);
-      const { data: c } = await supabase
-        .from("commitments")
-        .select("*")
-        .eq("invite_token", token)
-        .maybeSingle();
+      const { data: rows } = await supabase.rpc("get_commitment_by_invite_token", {
+        _token: token,
+      });
+      const c = Array.isArray(rows) ? rows[0] : rows;
       if (!c) {
         setExpired(true);
         setLoading(false);
         return;
       }
-      // If already has a partner that isn't this user, treat as used
       if (c.partner_id && u.user && c.partner_id !== u.user.id) {
         setExpired(true);
         setLoading(false);
         return;
       }
       setCommitment(c);
-      const { data: p } = await supabase
-        .from("profiles")
-        .select("name, avatar_url")
-        .eq("id", c.created_by)
-        .maybeSingle();
-      setCreator(p);
+      const { data: pRows } = await supabase.rpc("get_public_profile", {
+        _user_id: c.created_by,
+      });
+      setCreator(Array.isArray(pRows) ? pRows[0] : pRows);
       setLoading(false);
     })();
   }, [token]);
 
-  async function doAccept(c: any, userId: string) {
-    const { error } = await supabase
-      .from("commitments")
-      .update({
-        partner_id: userId,
-        status: "active",
-        started_at: new Date().toISOString(),
-      })
-      .eq("id", c.id);
+  async function doAccept() {
+    const { error } = await supabase.rpc("accept_invite", { _token: token });
     if (error) throw error;
-    await supabase.from("activity_feed").insert({
-      commitment_id: c.id,
-      event_type: "partner_joined",
-      user_id: userId,
-      message: "joined the commitment",
-    });
   }
 
   async function accept() {
@@ -105,7 +88,7 @@ function InvitePage() {
     }
     setAccepting(true);
     try {
-      await doAccept(commitment, user.id);
+      await doAccept();
       try {
         localStorage.removeItem(PENDING_KEY);
       } catch {}
@@ -128,7 +111,7 @@ function InvitePage() {
       (async () => {
         setAccepting(true);
         try {
-          await doAccept(commitment, user.id);
+          await doAccept();
           localStorage.removeItem(PENDING_KEY);
           navigate({ to: "/home", replace: true });
         } catch (e) {
