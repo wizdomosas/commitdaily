@@ -9,6 +9,23 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     next: typeof s.next === "string" ? s.next : undefined,
   }),
+  head: () => ({
+    meta: [
+      { title: "Sign in — Commit" },
+      {
+        name: "description",
+        content:
+          "Sign in or create your Commit account to start a daily habit with one accountability partner.",
+      },
+      { property: "og:title", content: "Sign in — Commit" },
+      {
+        property: "og:description",
+        content: "Start a daily habit with one accountability partner.",
+      },
+      { property: "og:url", content: "https://commitdaily.lovable.app/auth" },
+    ],
+    links: [{ rel: "canonical", href: "https://commitdaily.lovable.app/auth" }],
+  }),
   component: AuthPage,
 });
 
