@@ -5,10 +5,13 @@ import { BottomNav } from "@/components/BottomNav";
 import { categoryLabel, todayISO, daysBetween, AI_PARTNER_ID, reactionEmoji } from "@/lib/commit-helpers";
 import { toast } from "sonner";
 import { Copy, CheckCircle2, Flame, Circle, Sparkles } from "lucide-react";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { CheckinFlow } from "@/components/CheckinFlow";
 
 export const Route = createFileRoute("/_authenticated/home")({
   component: HomePage,
 });
+
 
 type Profile = { id: string; name: string; avatar_url?: string | null; is_ai?: boolean };
 type Checkin = { user_id: string; date: string; id: string };
