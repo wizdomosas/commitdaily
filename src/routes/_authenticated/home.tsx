@@ -43,6 +43,8 @@ function HomePage() {
   const [monthCheckins, setMonthCheckins] = useState<Checkin[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [reactingTo, setReactingTo] = useState<string | null>(null);
+  const [checkinOpen, setCheckinOpen] = useState(false);
+
 
   const today = todayISO();
 
@@ -332,12 +334,13 @@ function HomePage() {
                 Neither of you has checked in yet today.
               </p>
               <button
-                onClick={checkInNow}
+                onClick={() => setCheckinOpen(true)}
                 disabled={submitting}
                 className="mt-5 w-full rounded-[12px] bg-accent text-accent-foreground font-medium py-4"
               >
-                {submitting ? "Saving…" : "I completed today's commitment"}
+                I completed today's commitment
               </button>
+
             </Card>
           )}
         </section>
@@ -390,9 +393,19 @@ function HomePage() {
       </div>
 
       <BottomNav />
+
+      <Sheet open={checkinOpen} onOpenChange={setCheckinOpen}>
+        <SheetContent side="bottom" className="rounded-t-[20px] p-0 max-h-[92dvh] overflow-y-auto sm:max-w-md sm:mx-auto">
+          <CheckinFlow
+            onClose={() => setCheckinOpen(false)}
+            onFinished={() => load()}
+          />
+        </SheetContent>
+      </Sheet>
     </main>
   );
 }
+
 
 function Card({ children }: { children: React.ReactNode }) {
   return <div className="rounded-[16px] border border-border bg-card p-6">{children}</div>;
