@@ -98,7 +98,10 @@ function AuthPage() {
       toast.error(err instanceof Error ? err.message : "Couldn't save name");
     } finally {
       setLoading(false);
+    }
   }
+
+
 
   async function signInWithGoogle() {
     setLoading(true);
