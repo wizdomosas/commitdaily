@@ -165,14 +165,30 @@ function AuthPage() {
                 {mode === "signup" ? "Email and a password. That's it." : "Sign in to continue."}
               </p>
             </div>
+            <button
+              type="button"
+              onClick={signInWithGoogle}
+              disabled={loading}
+              className="mt-8 w-full rounded-[12px] border border-input bg-card px-6 py-4 text-base font-semibold text-foreground hover:bg-secondary transition disabled:opacity-50 inline-flex items-center justify-center gap-3"
+            >
+              <GoogleIcon />
+              {mode === "signup" ? "Sign up with Google" : "Sign in with Google"}
+            </button>
+
+            <div className="mt-6 flex items-center gap-3" aria-hidden>
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">or</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
             <form
               onSubmit={(e) => { e.preventDefault(); submitAuth(); }}
-              className="mt-8 space-y-3"
+              className="mt-6 space-y-3"
             >
               <label htmlFor="auth-email" className="sr-only">Email address</label>
               <input
                 id="auth-email"
-                type="email" required autoFocus inputMode="email" autoComplete="email"
+                type="email" required inputMode="email" autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value.trim())}
