@@ -98,6 +98,24 @@ function AuthPage() {
       toast.error(err instanceof Error ? err.message : "Couldn't save name");
     } finally {
       setLoading(false);
+  }
+
+  async function signInWithGoogle() {
+    setLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error(result.error instanceof Error ? result.error.message : "Couldn't sign in with Google");
+        setLoading(false);
+        return;
+      }
+      if (result.redirected) return;
+      navigate({ to: target, replace: true });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't sign in with Google");
+      setLoading(false);
     }
   }
 
